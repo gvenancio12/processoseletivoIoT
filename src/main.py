@@ -2,12 +2,11 @@ import machine
 import time
 
 # Configuração de Pinos
-SENSOR_PIN = 15  # Slide switch simulando o sensor de vazamento
+SENSOR_PIN = 15  # Simulando o sensor de vazamento
 LED_GREEN_PIN = 13  # LED Verde (Sem vazamento)
 LED_RED_PIN = 14  # LED Vermelho (Vazamento detectado)
-BUZZER_PIN = 12  # Buzzer (Alarme sonoro)
+BUZZER_PIN = 12  # Alarme sonoro
 
-# Inicialização
 sensor = machine.Pin(SENSOR_PIN, machine.Pin.IN, machine.Pin.PULL_DOWN)
 led_green = machine.Pin(LED_GREEN_PIN, machine.Pin.OUT)
 led_red = machine.Pin(LED_RED_PIN, machine.Pin.OUT)
@@ -21,10 +20,10 @@ while True:
     
     if estado_sensor == 1:
         # Vazamento detectado
-        print("ALERTA: Vazamento Detectado no Telhado!")
+        print("ALERTA: Vazamento Detectado no Telhado! ")
         led_green.value(0)
         
-        # Alarme intermitente (pisca LED vermelho e toca Buzzer)
+        # Alarme intermitente (pisca LED vermelho e toca alarme)
         led_red.value(1)
         buzzer.value(1)
         time.sleep(0.3)
