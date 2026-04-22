@@ -1,53 +1,31 @@
-### 👤 Identificação do Candidato
+# Monitoramento de Infiltração em Telhados (IoT)
 
-- **Nome completo:** Guilherme Venâncio
-- **GitHub:** gvenancio12
-
----
-
-## 1️⃣ Visão Geral da Solução
-
-O projeto consiste em um sistema de detecção de vazamentos em telhados utilizando sensores de umidade. 
-- **Objetivo:** Notificar o usuário imediatamente sobre infiltrações para evitar danos estruturais.
-- **Funcionamento:** O sistema monitora o sensor e sinaliza via LEDs e Alarme Sonoro. O sistema possui uma função de "reconhecimento" para silenciar o alarme sonoro sem desligar o alerta visual.
-- **Interação:** O usuário pode visualizar o status (LED Verde/Vermelho) e interagir através de um botão de silenciamento.
+### Identificação
+* **Nome:** Guilherme Venâncio
+* **GitHub:** [gvenancio12](https://github.com/gvenancio12)
 
 ---
 
-## 2️⃣ Arquitetura do Sistema Embarcado
+## Visão Geral
+Este projeto foi desenvolvido como uma solução prática para identificar vazamentos em telhados de forma imediata, utilizando sensores de umidade para prevenir danos estruturais. O sistema monitora o ambiente e utiliza alertas visuais (LEDs) e sonoros (Buzzer), contando com uma função de "reconhecimento" que permite ao usuário silenciar o alarme sem interromper o aviso visual enquanto o problema persistir.
 
-O firmware foi estruturado em uma **Máquina de Estados Lógica**, permitindo um fluxo claro de controle:
-1. **NORMAL:** Sensor seco, apenas LED Verde ativo.
-2. **ALERTA:** Vazamento detectado, LED Vermelho e Alarme Sonoro oscilando.
-3. **MUTADO:** Alarme sonoro desativado pelo usuário, mas LED Vermelho permanece aceso enquanto houver vazamento.
+## Arquitetura e Lógica de Controle
+O firmware foi estruturado em torno de uma **Máquina de Estados**, o que permite um gerenciamento claro do comportamento do sistema em diferentes cenários:
 
-A temporização do alerta visual/sonoro utiliza **ticks de sistema**, garantindo que o processador continue lendo os botões e sensores sem interrupções.
+1.  **NORMAL:** Condição de sensor seco. Apenas o LED verde permanece ativo.
+2.  **ALERTA:** Infiltração detectada. O LED vermelho e o alarme sonoro operam de forma intermitente.
+3.  **MUTADO:** Estado ativado pelo usuário através de um botão. O buzzer é silenciado, mas o LED vermelho mantém-se aceso de forma fixa para indicar que o vazamento ainda não foi resolvido.
 
----
+Toda a temporização dos alertas foi implementada utilizando **ticks de sistema** (`time.ticks_ms()`). Esta abordagem não-bloqueante é fundamental para garantir que o processador continue lendo as entradas dos sensores e botões instantaneamente, sem as pausas típicas de funções como o `delay()`.
 
-## 3️⃣ Componentes Utilizados na Simulação
+## Hardware e Componentes (Simulação)
+A simulação foi montada no Wokwi utilizando os seguintes componentes:
+* **Microcontrolador:** ESP32 DevKit v4.
+* **Sensores e Inputs:** Slide Switch (simulando o sensor de vazamento no pino 15) e um Pushbutton para o mute (pino 16 com Pull-Up interno).
+* **Atuadores:** LEDs Verde (pino 13) e Vermelho (pino 14), além de um Buzzer piezoelétrico (pino 12).
+* **Proteção:** Resistores de 220Ω para os LEDs.
 
-- **Microcontrolador:** ESP32 DevKit v4.
-- **Sensor de Vazamento:** Slide Switch (conectado ao pino 15 com Pull-Down).
-- **Botão de Mute:** Pushbutton (conectado ao pino 16 com Pull-Up interno).
-- **Indicadores Visuais:** LEDs Verde (pino 13) e Vermelho (pino 14).
-- **Indicador Sonoro:** Buzzer piezoelétrico (pino 12).
-- **Resistores:** 220Ω para proteção dos LEDs.
-
----
-
-## 4️⃣ Decisões Técnicas Relevantes
-
-- **Programação em MicroPython:** Escolhida pela agilidade no desenvolvimento e legibilidade do código.
-- **Lógica Não-Bloqueante:** O uso de `time.ticks_ms()` permite que o sistema responda instantaneamente ao botão de mute, mesmo durante o ciclo de alerta.
-- **Estado de Retenção:** O estado `MUTADO` garante que o alarme sonoro não volte a tocar sozinho enquanto o sensor ainda detectar água, respeitando a ação do usuário.
-
----
-
-## 5️⃣ Resultados Obtidos
-
-- O sistema opera conforme o esperado no simulador Wokwi.
-- A transição entre os estados é fluida e o consumo de CPU é otimizado pelo pequeno atraso de 10ms no loop principal.
-- O projeto cumpre os requisitos de organização e funcionalidade para um sistema de monitoramento IoT básico.
-
----
+## Notas de Implementação
+* **Escolha do MicroPython:** Optei pelo MicroPython pela rapidez na prototipagem e pela facilidade de leitura do código, o que ajuda na manutenção futura do projeto.
+* **Eficiência:** O loop principal inclui um pequeno atraso de 10ms apenas para otimizar o consumo de CPU na simulação, mantendo a responsividade do sistema.
+* **Estado de Retenção:** O estado `MUTADO` foi desenhado para garantir que o alarme sonoro não volte a tocar autonomamente enquanto o sensor ainda detectar água, respeitando a decisão de silenciamento do usuário.
